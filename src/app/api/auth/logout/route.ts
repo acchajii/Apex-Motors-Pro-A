@@ -1,7 +1,12 @@
+
 import { destroySession } from "@/lib/auth";
-import { jsonOk } from "@/lib/api";
+import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   await destroySession();
-  return jsonOk({ loggedOut: true });
+
+  return NextResponse.redirect(
+    new URL("/", request.url),
+    303
+  );
 }
