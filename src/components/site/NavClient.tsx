@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CalendarCheck,
@@ -55,6 +56,27 @@ export function NavClient({ user }: { user: NavUser }) {
     setMenu(false);
   }, [pathname]);
 
+  const handleLogout = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      if (!response.ok) {
+        alert("Logout failed. Please try again.");
+        return;
+      }
+
+      window.location.assign("/");
+    } catch {
+      alert("Something went wrong. Please try again.");
+    }
+  };
+
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
@@ -63,7 +85,9 @@ export function NavClient({ user }: { user: NavUser }) {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled ? "glass shadow-[0_10px_40px_-24px_rgba(0,0,0,0.9)]" : "bg-transparent",
+          scrolled
+            ? "glass shadow-[0_10px_40px_-24px_rgba(0,0,0,0.9)]"
+            : "bg-transparent",
         )}
       >
         <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between gap-4 px-5 sm:px-8">
@@ -86,7 +110,11 @@ export function NavClient({ user }: { user: NavUser }) {
                   <motion.span
                     layoutId="nav-active"
                     className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-transparent via-gold to-transparent"
-                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 380,
+                      damping: 32,
+                    }}
                   />
                 )}
               </Link>
@@ -140,20 +168,25 @@ export function NavClient({ user }: { user: NavUser }) {
                         <p className="truncate text-[13px] font-semibold text-white">
                           {user.name}
                         </p>
-                        <p className="truncate text-[11px] text-white/45">{user.email}</p>
+                        <p className="truncate text-[11px] text-white/45">
+                          {user.email}
+                        </p>
                       </div>
+
                       <MenuLink
                         href={ROLE_HOME[user.role]}
                         icon={<LayoutDashboard className="h-3.5 w-3.5" />}
                         label="Dashboard"
                         onClick={() => setMenu(false)}
                       />
+
                       <MenuLink
                         href="/dashboard/profile"
                         icon={<UserIcon className="h-3.5 w-3.5" />}
                         label="My Profile"
                         onClick={() => setMenu(false)}
                       />
+
                       {user.role === "admin" && (
                         <MenuLink
                           href="/admin/users"
@@ -162,7 +195,11 @@ export function NavClient({ user }: { user: NavUser }) {
                           onClick={() => setMenu(false)}
                         />
                       )}
-                      <form action="/api/auth/logout" method="post" className="mt-1 border-t border-ash/50 pt-1">
+
+                      <form
+                        onSubmit={handleLogout}
+                        className="mt-1 border-t border-ash/50 pt-1"
+                      >
                         <button
                           type="submit"
                           className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] text-rose-300 transition-colors hover:bg-rose-500/10"
@@ -189,7 +226,11 @@ export function NavClient({ user }: { user: NavUser }) {
               className="grid h-10 w-10 place-items-center rounded-xl border border-ash/70 bg-white/[0.03] text-white lg:hidden"
               aria-label="Toggle navigation"
             >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {open ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>
@@ -205,6 +246,7 @@ export function NavClient({ user }: { user: NavUser }) {
               onClick={() => setOpen(false)}
               className="fixed inset-0 z-40 bg-void/80 backdrop-blur-sm lg:hidden"
             />
+
             <motion.nav
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
@@ -235,7 +277,9 @@ export function NavClient({ user }: { user: NavUser }) {
                       href={link.href}
                       className={cn(
                         "block border-b border-ash/40 py-3.5 font-display text-lg tracking-wide transition-colors",
-                        isActive(link.href) ? "text-gold" : "text-white/80",
+                        isActive(link.href)
+                          ? "text-gold"
+                          : "text-white/80",
                       )}
                     >
                       {link.label}
@@ -259,6 +303,7 @@ export function NavClient({ user }: { user: NavUser }) {
                       <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-gold to-[#8a6c12] text-[12px] font-bold text-void">
                         {initials(user.name)}
                       </span>
+
                       <div className="min-w-0">
                         <p className="truncate text-[13px] font-semibold text-white">
                           {user.name}
@@ -268,6 +313,7 @@ export function NavClient({ user }: { user: NavUser }) {
                         </p>
                       </div>
                     </div>
+
                     <Link
                       href={ROLE_HOME[user.role]}
                       className="mt-4 flex items-center justify-center gap-2 rounded-lg border border-gold/35 bg-gold/10 py-2.5 text-[12px] font-semibold text-champagne"
@@ -275,7 +321,8 @@ export function NavClient({ user }: { user: NavUser }) {
                       <LayoutDashboard className="h-3.5 w-3.5" />
                       Go to dashboard
                     </Link>
-                    <form action="/api/auth/logout" method="post">
+
+                    <form onSubmit={handleLogout}>
                       <button
                         type="submit"
                         className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg py-2.5 text-[12px] font-semibold text-rose-300 transition-colors hover:bg-rose-500/10"
